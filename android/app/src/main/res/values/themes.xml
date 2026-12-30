@@ -57,6 +57,8 @@
     <!-- Shared layout styles: activity_main.xml used to repeat these attribute
          blocks dozens of times (51KB). Colours resolve per light/night. -->
 
+    <style name="Zzo" />
+
     <style name="Zzo.Page">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
