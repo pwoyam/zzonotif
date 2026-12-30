@@ -79,10 +79,51 @@ object MessageFormatter {
             sb.append("\n🔐 کد: ").append(it)
         }
 
-        val body = trimText(event.text)
+        val body = event.text.trim()
         if (body.isNotEmpty()) {
             sb.append("\n\n").append(body)
         }
         return sb.toString()
+    }
+
+    /**
+     * Full message split into Bale-safe parts. Nothing is truncated: a long
+     * bank SMS is delivered complete across sequential parts, in order.
+     * Part 1 carries the header; later parts carry a continuation marker.
+     * Reassembling the bodies in order reproduces the original text exactly.
+     */
+    fun balePlainParts(event: RelayEvent, limit: Int = MAX_TEXT): List<String> {
+        val full = balePlain(event)
+        if (full.length <= limit) return listOf(full)
+        // Split only the body so the header stays intact on part 1.
+        val headerEnd = full.indexOf("\n\n")
+        val header = if (headerEnd >= 0) full.substring(0, headerEnd) else full
+        val body = if (headerEnd >= 0) full.substring(headerEnd + 2) else ""
+        if (body.isEmpty()) return listOf(full)
+        val markerReserve = 16 // "\n(ادامه ۱۲/۱۲)" headroom
+        val chunks = ArrayList<String>()
+        var rest = body
+        var first = true
+        while (rest.isNotEmpty()) {
+            val room = (if (first) limit - header.length - 2 else limit) - markerReserve
+            require(room > 0) { "limit too small for header" }
+            if (rest.length <= room) { chunks.add(rest); break }
+            var cut = room
+            // Prefer breaking at a newline/space near the limit, never mid-surrogate.
+            val windowStart = maxOf(0, room - 200)
+            val nl = rest.lastIndexOf('\n', room - 1)
+            val sp = rest.lastIndexOf(' ', room - 1)
+            val soft = maxOf(nl, sp)
+            if (soft >= windowStart) cut = soft + 1
+            if (cut > 0 && cut < rest.length && rest[cut - 1].isHighSurrogate()) cut--
+            chunks.add(rest.substring(0, cut))
+            rest = rest.substring(cut)
+            first = false
+        }
+        val total = chunks.size
+        return chunks.mapIndexed { i, chunk ->
+            val marker = if (total > 1) "\n(بخش ${i + 1} از $total)" else ""
+            if (i == 0) header + "\n\n" + chunk + marker else chunk + marker
+        }
     }
 }

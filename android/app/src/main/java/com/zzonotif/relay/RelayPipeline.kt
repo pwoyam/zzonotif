@@ -29,10 +29,12 @@ object RelayPipeline {
         val appContext = context.applicationContext
         val settings = Prefs.load(appContext)
 
-        // Bound what reaches SQLite/Bale: notification big-text can be huge.
+        // Bound notification big-text, but NEVER truncate SMS: a bank SMS
+        // must forward complete. Long SMS is split into sequential Bale
+        // parts by MessageFormatter.balePlainParts instead of being cut.
         val bounded = event.copy(
             title = event.title.take(MAX_TITLE_CHARS),
-            text = event.text.take(MAX_BODY_CHARS)
+            text = if (event.source == "sms") event.text else event.text.take(MAX_BODY_CHARS)
         )
 
         if (!RelayDispatcher.hasChannel(settings)) {

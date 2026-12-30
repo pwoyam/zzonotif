@@ -114,7 +114,7 @@ class NotificationRelayService : NotificationListenerService() {
         // Bounded dedup: SHA-256(pkg|title|text) within 5 seconds. Hash only a
         // prefix + length so a huge big-text is not copied/hashed in full, and
         // use the monotonic clock so wall-clock changes cannot break the window.
-        val key = DedupCache.sha256Hex("$pkg|$title|${text.length}|${text.take(512)}")
+        val key = DedupCache.sha256Hex("$pkg|$title|${text.length}|$text")
         if (dedup.isDuplicate(key, SystemClock.elapsedRealtime())) return
 
         val postTime = sbn.postTime

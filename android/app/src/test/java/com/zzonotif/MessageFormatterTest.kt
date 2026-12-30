@@ -97,6 +97,33 @@ class MessageFormatterTest {
     }
 
     @Test
+    fun longBankSmsIsDeliveredCompleteInParts() {
+        // Realistic long bank SMS: card, amount, balance, tracking, footer.
+        val line = "برداشت از کارت 6037-99**-****-1234 مبلغ 12,500,000 ریال " +
+            "موجودی 84,320,000 ریال شماره پیگیری 9988776655\n"
+        val body = "بانک ملت\n" + line.repeat(60) + "پایان پیام بانکی"
+        val ev = smsEvent.copy(text = body, otp = null)
+        val parts = MessageFormatter.balePlainParts(ev)
+        assertTrue("expected multiple parts", parts.size > 1)
+        parts.forEach { assertTrue(it.length <= MessageFormatter.MAX_TEXT) }
+        // Reassemble bodies: strip header from part 1 and markers from all.
+        val bodies = parts.mapIndexed { i, part ->
+            var b = part.removeSuffix("\n(بخش ${i + 1} از ${parts.size})")
+            if (i == 0) b = b.substringAfter("\n\n")
+            b
+        }
+        assertEquals(body, bodies.joinToString(""))
+        assertTrue(parts.last().contains("پایان پیام بانکی"))
+    }
+
+    @Test
+    fun shortSmsIsSinglePartUnchanged() {
+        val parts = MessageFormatter.balePlainParts(smsEvent)
+        assertEquals(1, parts.size)
+        assertTrue(parts[0].contains("کد تایید شما: 123456"))
+    }
+
+    @Test
     fun oldTimestampShowsDate() {
         val day = 24 * 60 * 60 * 1000L
         val label = MessageFormatter.timeLabel(1_700_000_000_000L, 1_700_000_000_000L + 3 * day)

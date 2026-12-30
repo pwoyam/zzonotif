@@ -6,13 +6,36 @@ plugins {
 android {
     namespace = "com.zzonotif"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.zzonotif"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.2.1"
+    }
+
+    // Release signing comes only from environment variables (CI secrets).
+    // No keystore or password ever lives in the repo. Locally, when the
+    // variables are absent, release falls back to the debug key so
+    // assembleRelease still builds for verification; tagged CI releases
+    // fail fast before building if the secrets are missing.
+    val releaseKeystore = System.getenv("KEYSTORE_PATH")
+    val hasReleaseSigning = !releaseKeystore.isNullOrBlank() &&
+        !System.getenv("KEYSTORE_PASSWORD").isNullOrBlank() &&
+        !System.getenv("KEY_ALIAS").isNullOrBlank() &&
+        !System.getenv("KEY_PASSWORD").isNullOrBlank()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystore!!)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -20,8 +43,11 @@ android {
             isMinifyEnabled = false
         }
         release {
-            // Release is not signed in CI; the installable artifact is app-debug.apk.
-            // See README for signing your own release keystore.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -87,11 +87,23 @@ object RelayDispatcher {
         }
 
     private suspend fun sendBale(settings: AppSettings, event: RelayEvent): BaleOutcome {
+        // Long messages (e.g. bank SMS) go as sequential parts, complete and
+        // in order; stop at the first failure so the queue retries the whole
+        // event rather than delivering a partial message as success.
+        var outcome: BaleOutcome? = null
+        for (part in MessageFormatter.balePlainParts(event)) {
+            outcome = sendBalePart(settings, part)
+            if (!outcome.ok) return outcome
+        }
+        return outcome ?: BaleOutcome(FailureKind.NONE)
+    }
+
+    private suspend fun sendBalePart(settings: AppSettings, text: String): BaleOutcome {
         // Never log this URL: it contains the bot token.
         val url = "$BALE_API_BASE/bot${settings.baleToken}/sendMessage"
         val payload = JSONObject()
             .put("chat_id", settings.baleChatId)
-            .put("text", MessageFormatter.balePlain(event))
+            .put("text", text)
             .toString()
         val request = Request.Builder()
             .url(url)

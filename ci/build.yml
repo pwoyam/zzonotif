@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   android:
-    name: Android unit tests + debug APK
+    name: Android unit tests + APK
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,41 +24,78 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      # gradle-wrapper.jar is a binary and is not present in this tree, so
-      # ./gradlew cannot run; use the pinned Gradle from setup-gradle instead.
-      # If the wrapper jar is restored, switch back to ./gradlew.
+      # gradle-wrapper.jar may be absent from some trees; pinned Gradle
+      # keeps CI identical either way.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-
-      - name: Ensure debug keystore
-        run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
 
       - name: Run Android unit tests
         run: gradle --no-daemon testDebugUnitTest
 
       - name: Build debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload debug APK artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
           name: zzonotif-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Attach APK to GitHub Release (v* tags)
+      # ---- Tagged release: signed with the owner's keystore from secrets.
+      # Fails clearly (before building) if any secret is missing, so a
+      # debug-signed APK can never be published as a release by accident.
+      - name: Require release signing secrets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_BASE64" ] && missing="$missing KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASSWORD" ] && missing="$missing KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing KEY_ALIAS"
+          [ -z "$KEY_PASSWORD" ] && missing="$missing KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Release signing secrets missing:$missing"
+            echo "Set them in Settings > Secrets and variables > Actions. See README (انتشار نسخهٔ رسمی)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/zzonotif-release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/zzonotif-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk \
+             "$GITHUB_WORKSPACE/zzonotif-${GITHUB_REF_NAME}.apk"
+
+      - name: Verify release APK signature
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose "$GITHUB_WORKSPACE/zzonotif-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: zzonotif-${{ github.ref_name }}.apk
           generate_release_notes: true
+          body: |
+            ## نصب
+            فایل APK همین ریلیز را دانلود و نصب کنید.
+            اگر نسخهٔ debug قبلی روی گوشی است، اول آن را حذف کنید (کلید امضا متفاوت است)، بعد این نسخه را نصب کنید.
+            راه‌اندازی کامل در README آمده است.

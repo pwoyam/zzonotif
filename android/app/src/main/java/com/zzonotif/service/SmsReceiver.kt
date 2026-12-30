@@ -53,7 +53,7 @@ class SmsReceiver : BroadcastReceiver() {
 
                         // Dual-SIM / carrier re-delivery can broadcast the same
                         // SMS twice; notifications already dedup, SMS now does too.
-                        val key = DedupCache.sha256Hex("sms|$sender|${body.length}|${body.take(512)}")
+                        val key = DedupCache.sha256Hex("sms|$sender|${body.length}|$body")
                         if (dedup.isDuplicate(key, SystemClock.elapsedRealtime())) continue
 
                         val otp = OtpExtractor.extract(body)
