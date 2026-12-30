@@ -23,7 +23,11 @@ object ActivityLog {
 
     @Synchronized
     fun all(context: Context): List<LogEntry> {
-        val raw = Prefs.history(context).getString(KEY, null) ?: return emptyList()
+        val raw = try {
+            Prefs.history(context).getString(KEY, null)
+        } catch (_: Exception) {
+            null
+        } ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
             val out = ArrayList<LogEntry>(arr.length())
@@ -60,7 +64,8 @@ object ActivityLog {
         }
         val entry = LogEntry(
             ts = event.timestamp,
-            label = label,
+            // Titles can be arbitrarily long; history must stay bounded.
+            label = MessageFormatter.trimPreview(label, 120),
             status = result.statusLabel(),
             preview = preview,
             otp = !event.otp.isNullOrBlank()
@@ -81,11 +86,18 @@ object ActivityLog {
                     .put("otp", e.otp)
             )
         }
-        Prefs.history(context).edit().putString(KEY, arr.toString()).apply()
+        try {
+            Prefs.history(context).edit().putString(KEY, arr.toString()).apply()
+        } catch (_: Exception) {
+            // History is diagnostics only; never break the relay for it.
+        }
     }
 
     @Synchronized
     fun clear(context: Context) {
-        Prefs.history(context).edit().remove(KEY).apply()
+        try {
+            Prefs.history(context).edit().remove(KEY).apply()
+        } catch (_: Exception) {
+        }
     }
 }

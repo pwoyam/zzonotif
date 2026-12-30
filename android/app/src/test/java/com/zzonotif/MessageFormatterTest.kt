@@ -81,4 +81,25 @@ class MessageFormatterTest {
     fun trimPreviewCollapsesNewlines() {
         assertEquals("a b", MessageFormatter.trimPreview("a\nb"))
     }
+
+    @Test
+    fun hugeTitleIsCapped() {
+        val ev = notifEvent.copy(title = "x".repeat(5000))
+        val msg = MessageFormatter.balePlain(ev)
+        assertTrue(msg.length < 1000)
+    }
+
+    @Test
+    fun trimDoesNotSplitSurrogatePair() {
+        val text = "a".repeat(10) + "😀" + "b".repeat(10)
+        val trimmed = MessageFormatter.trimText(text, limit = 12)
+        assertFalse(trimmed.dropLast(1).last().isHighSurrogate())
+    }
+
+    @Test
+    fun oldTimestampShowsDate() {
+        val day = 24 * 60 * 60 * 1000L
+        val label = MessageFormatter.timeLabel(1_700_000_000_000L, 1_700_000_000_000L + 3 * day)
+        assertTrue(label.contains("/"))
+    }
 }

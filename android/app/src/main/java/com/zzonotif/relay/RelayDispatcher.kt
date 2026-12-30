@@ -1,9 +1,15 @@
 package com.zzonotif.relay
 
+import com.zzonotif.core.BaleOutcome
+import com.zzonotif.core.BaleResponse
+import com.zzonotif.core.FailureKind
 import com.zzonotif.core.MessageFormatter
 import com.zzonotif.core.RelayEvent
 import com.zzonotif.data.AppSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,13 +21,16 @@ import java.util.concurrent.TimeUnit
 data class DispatchResult(
     val attempted: Boolean,
     val ok: Boolean,
-    val detail: String = ""
+    val detail: String = "",
+    val kind: FailureKind = if (ok) FailureKind.NONE else FailureKind.RETRYABLE,
+    val retryAfterMs: Long = 0L
 ) {
     val delivered: Boolean get() = ok
 
     fun statusLabel(): String = when {
         !attempted -> "کانال فعال نیست"
         ok -> "بله ✅"
+        detail == "dropped" -> "بله ❌ • حذف از صف"
         else -> "بله ❌ • در صف ⏳"
     }
 }
@@ -55,17 +64,29 @@ object RelayDispatcher {
                 return@withContext DispatchResult(attempted = false, ok = false, detail = "no_channel")
             }
             try {
-                if (sendBale(settings, event)) {
-                    DispatchResult(attempted = true, ok = true)
-                } else {
-                    DispatchResult(attempted = true, ok = false, detail = "bale:rejected")
-                }
+                val outcome = sendBale(settings, event)
+                DispatchResult(
+                    attempted = true,
+                    ok = outcome.ok,
+                    detail = if (outcome.ok) "" else "bale:${outcome.kind.name.lowercase()}",
+                    kind = outcome.kind,
+                    retryAfterMs = outcome.retryAfterMs
+                )
+            } catch (e: CancellationException) {
+                // Structured concurrency: a cancelled worker/service must stop,
+                // not record a fake failure and keep looping.
+                throw e
             } catch (e: Exception) {
-                DispatchResult(attempted = true, ok = false, detail = "bale:${e.javaClass.simpleName}")
+                DispatchResult(
+                    attempted = true,
+                    ok = false,
+                    detail = "bale:${e.javaClass.simpleName}",
+                    kind = FailureKind.RETRYABLE
+                )
             }
         }
 
-    private fun sendBale(settings: AppSettings, event: RelayEvent): Boolean {
+    private suspend fun sendBale(settings: AppSettings, event: RelayEvent): BaleOutcome {
         // Never log this URL: it contains the bot token.
         val url = "$BALE_API_BASE/bot${settings.baleToken}/sendMessage"
         val payload = JSONObject()
@@ -76,14 +97,43 @@ object RelayDispatcher {
             .url(url)
             .post(payload.toRequestBody(JSON_MEDIA))
             .build()
-        client.newCall(request).execute().use { resp ->
-            if (!resp.isSuccessful) return false
-            val body = resp.body?.string().orEmpty()
-            return try {
-                JSONObject(body).optBoolean("ok", true)
+        val call = client.newCall(request)
+        // Blocking execute() ignores coroutine cancellation on its own; wire the
+        // job to call.cancel() so a stopped worker/service does not keep the
+        // socket (and radio) alive until the 10s call timeout.
+        val cancelHandle = currentCoroutineContext()[Job]?.invokeOnCancellation {
+            try {
+                call.cancel()
             } catch (_: Exception) {
-                true
             }
+        }
+        try {
+            call.execute().use { resp ->
+                // peekBody caps how much of an error body we pull into memory.
+                val body = try {
+                    resp.peekBody(4096).string()
+                } catch (_: Exception) {
+                    ""
+                }
+                var okFlag: Boolean? = null
+                var errorCode = 0
+                var retryAfterSec: Long? =
+                    resp.header("Retry-After")?.toLongOrNull()
+                try {
+                    val json = JSONObject(body)
+                    if (json.has("ok")) okFlag = json.optBoolean("ok")
+                    errorCode = json.optInt("error_code", 0)
+                    val params = json.optJSONObject("parameters")
+                    if (params != null && params.has("retry_after")) {
+                        retryAfterSec = params.optLong("retry_after")
+                    }
+                } catch (_: Exception) {
+                    // Non-JSON body: classify on the HTTP status alone.
+                }
+                return BaleResponse.classify(resp.code, okFlag, errorCode, retryAfterSec)
+            }
+        } finally {
+            cancelHandle?.dispose()
         }
     }
 
@@ -100,11 +150,18 @@ object RelayDispatcher {
             timestamp = System.currentTimeMillis()
         )
         try {
-            if (sendBale(settings, event)) {
-                Pair(true, "")
-            } else {
-                Pair(false, "بله پاسخ خطا داد — توکن و Chat ID را بررسی کن")
+            val outcome = sendBale(settings, event)
+            when (outcome.kind) {
+                FailureKind.NONE -> Pair(true, "")
+                FailureKind.RATE_LIMITED ->
+                    Pair(false, "بله محدودیت نرخ داده است — کمی بعد دوباره تست کن")
+                FailureKind.PERMANENT ->
+                    Pair(false, "بله پاسخ خطا داد — توکن و Chat ID را بررسی کن")
+                FailureKind.RETRYABLE ->
+                    Pair(false, "بله موقتاً در دسترس نیست — اینترنت گوشی را بررسی کن")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Pair(false, "خطای شبکه: ${e.javaClass.simpleName}")
         }

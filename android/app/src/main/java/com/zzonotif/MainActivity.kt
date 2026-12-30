@@ -1,6 +1,7 @@
 package com.zzonotif
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -45,6 +46,8 @@ import com.zzonotif.relay.RelayDispatcher
 import com.zzonotif.relay.RelayWorker
 import com.zzonotif.util.AppLabelCache
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -106,6 +109,12 @@ class MainActivity : AppCompatActivity() {
     private val allApps = ArrayList<Pair<String, String>>()
     private val selectedFilter = HashSet<String>()
     private var allowlistMode = false
+    private var currentTab = 0
+    private var appsLoadStarted = false
+    private var appsLoaded = false
+    private var lastRenderKey: String? = null
+    private var searchJob: Job? = null
+    private val dateTimeFormat by lazy { SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")) }
 
     private val smsPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -122,15 +131,28 @@ class MainActivity : AppCompatActivity() {
         bindViews()
         loadIntoUi()
         setupListeners()
-        switchTab(0)
-        loadInstalledApps()
+        switchTab(savedInstanceState?.getInt(KEY_TAB, 0) ?: 0)
+        // Warm the queue-count cache off the main thread; the header reads it
+        // from memory afterwards instead of querying SQLite on every resume.
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                QueueStore.count(applicationContext)
+            } catch (_: Exception) {
+            }
+            withContext(Dispatchers.Main) { updateHeaderStatus() }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_TAB, currentTab)
     }
 
     override fun onResume() {
         super.onResume()
         updateAllStatus()
         refreshLog()
-        renderAppList(etAppSearch.text?.toString().orEmpty())
+        if (appsLoadStarted) renderAppList(etAppSearch.text?.toString().orEmpty())
     }
 
     private fun applyInsets() {
@@ -286,7 +308,13 @@ class MainActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                renderAppList(s?.toString().orEmpty())
+                // Debounce: rebuilding 40 checkboxes per keystroke is wasteful.
+                searchJob?.cancel()
+                val query = s?.toString().orEmpty()
+                searchJob = lifecycleScope.launch {
+                    delay(180)
+                    renderAppList(query)
+                }
             }
         })
     }
@@ -294,6 +322,7 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ tabs
 
     private fun switchTab(index: Int) {
+        currentTab = index
         pageHome.visibility = if (index == 0) View.VISIBLE else View.GONE
         pageFilters.visibility = if (index == 1) View.VISIBLE else View.GONE
         pageActivity.visibility = if (index == 2) View.VISIBLE else View.GONE
@@ -301,12 +330,16 @@ class MainActivity : AppCompatActivity() {
         styleTab(tabFilters, iconTabFilters, labelTabFilters, index == 1)
         styleTab(tabActivity, iconTabActivity, labelTabActivity, index == 2)
         scrollView.scrollTo(0, 0)
+        // The installed-apps scan (PackageManager IPC per launcher app) only
+        // runs when the Filters tab is first opened, not on every cold start.
+        if (index == 1 && !appsLoadStarted) loadInstalledApps()
         if (index == 2) refreshLog()
         if (index == 0) updateHeaderStatus()
     }
 
     private fun styleTab(tab: View, icon: ImageView, label: TextView, active: Boolean) {
         val c = color(if (active) R.color.brand else R.color.muted)
+        tab.isSelected = active
         tab.setBackgroundResource(if (active) R.drawable.bg_nav_active else 0)
         icon.setColorFilter(c)
         label.setTextColor(c)
@@ -324,7 +357,11 @@ class MainActivity : AppCompatActivity() {
     private fun isNotificationAccessGranted(): Boolean {
         val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
             ?: return false
-        return flat.split(':').any { it.contains(packageName) }
+        // Parse components properly: a substring check matches other packages
+        // that merely contain our package name.
+        return flat.split(':').any {
+            ComponentName.unflattenFromString(it)?.packageName == packageName
+        }
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {
@@ -354,28 +391,35 @@ class MainActivity : AppCompatActivity() {
     private fun updateHeaderStatus() {
         if (!::tvHeroStatus.isInitialized) return
         val s = Prefs.load(this)
-        val configured = s.baleEnabled && RelayDispatcher.canBale(s)
         val listener = isNotificationAccessGranted()
         val sms = hasSmsPermission()
         val battery = isIgnoringBatteryOptimizations()
         val queued = try {
-            QueueStore.count(this)
+            QueueStore.countCached(this)
         } catch (_: Exception) {
             0
         }
+        // Listener access is irrelevant in SMS-only mode, and the battery
+        // exemption is a reliability hint, not a hard requirement: neither
+        // should keep the badge from ever saying "آماده".
+        val accessOk = sms && (s.smsOnly || listener)
 
         when {
-            !configured -> {
+            !s.baleEnabled -> {
+                setBadge("خاموش", R.color.muted)
+                tvHeroStatus.text = "ارسال به بله خاموش است"
+                tvHeroSummary.text = "در تب «فیلترها» گزینهٔ «ارسال به بله» را روشن کن."
+            }
+            !RelayDispatcher.canBale(s) -> {
                 setBadge("تنظیم نشده", R.color.warn)
                 tvHeroStatus.text = "هنوز به بله وصل نیستی"
                 tvHeroSummary.text = "توکن ربات و Chat ID بله را در کارت پایین وارد و ذخیره کن."
             }
-            !(listener && sms && battery) -> {
+            !accessOk -> {
                 setBadge("نیاز به دسترسی", R.color.warn)
                 val missing = ArrayList<String>()
-                if (!listener) missing.add("خواندن اعلان‌ها")
+                if (!s.smsOnly && !listener) missing.add("خواندن اعلان‌ها")
                 if (!sms) missing.add("پیامک")
-                if (!battery) missing.add("معافیت باتری")
                 tvHeroStatus.text = "به بله وصل است، ولی دسترسی‌ها کامل نیست"
                 tvHeroSummary.text = "هنوز فعال نشده: ${missing.joinToString("، ")}"
             }
@@ -384,7 +428,8 @@ class MainActivity : AppCompatActivity() {
                 tvHeroStatus.text = "ارسال به بله فعال است"
                 val scope = if (s.smsOnly) "فقط پیامک" else "همه (پیامک + اعلان‌ها)"
                 val queueText = if (queued > 0) "$queued مورد در صف ارسال" else "صف ارسال خالی است"
-                tvHeroSummary.text = "$scope • $queueText"
+                val batteryText = if (battery) "" else " • معافیت باتری فعال نیست"
+                tvHeroSummary.text = "$scope • $queueText$batteryText"
             }
         }
     }
@@ -432,7 +477,22 @@ class MainActivity : AppCompatActivity() {
     )
 
     private fun persistQuietly() {
-        Prefs.save(this, readForm())
+        // Persist filter changes only, on top of the saved settings. Reading the
+        // whole form here used to silently save a half-typed token/chat ID from
+        // the Home tab over the working credentials.
+        val saved = Prefs.load(this)
+        Prefs.save(
+            this,
+            saved.copy(
+                baleEnabled = swBaleEnabled.isChecked,
+                ignoreOngoingSilent = swIgnoreOngoing.isChecked,
+                smsOnly = rbSmsOnly.isChecked,
+                otpOnlySms = swOtpOnlySms.isChecked,
+                redactHistory = swRedactHistory.isChecked,
+                allowlistMode = allowlistMode,
+                filterApps = selectedFilter.toSet()
+            )
+        )
     }
 
     private fun saveForm(): Boolean {
@@ -443,27 +503,55 @@ class MainActivity : AppCompatActivity() {
                 return false
             }
         }
-        Prefs.save(this, s)
+        if (!Prefs.save(this, s, commit = true)) {
+            snack("ذخیره ناموفق بود — دوباره تلاش کن")
+            return false
+        }
         if (QueueStore.count(this) > 0) RelayWorker.runNow(this)
         updateHeaderStatus()
-        snack("تنظیمات ذخیره شد ✓")
+        val tokenLooksOff = s.baleEnabled &&
+            !Regex("^\\d{5,}:[A-Za-z0-9_-]{20,}$").matches(s.baleToken)
+        val chatLooksOff = s.baleEnabled &&
+            !Regex("^-?\\d+$").matches(s.baleChatId) &&
+            !Regex("^@[A-Za-z0-9_]{4,}$").matches(s.baleChatId)
+        snack(
+            when {
+                tokenLooksOff -> "ذخیره شد، ولی قالب توکن مشکوک است — بررسی کن"
+                chatLooksOff -> "ذخیره شد، ولی قالب Chat ID مشکوک است — بررسی کن"
+                else -> "تنظیمات ذخیره شد ✓"
+            }
+        )
         return true
     }
 
     private fun runBaleTest() {
         val s = readForm()
+        tvBaleTest.visibility = View.VISIBLE
         tvBaleTest.text = "در حال تست…"
         tvBaleTest.setTextColor(color(R.color.muted))
+        btnTestBale.isEnabled = false
         lifecycleScope.launch {
-            val (ok, msg) = RelayDispatcher.testBale(s)
-            tvBaleTest.text = if (ok) "✅ اتصال بله برقرار است" else "❌ $msg"
-            tvBaleTest.setTextColor(color(if (ok) R.color.brand else R.color.err))
+            try {
+                val (ok, msg) = RelayDispatcher.testBale(s)
+                val saved = Prefs.load(this@MainActivity)
+                val unsaved = ok && (saved.baleToken != s.baleToken || saved.baleChatId != s.baleChatId)
+                tvBaleTest.text = when {
+                    ok && unsaved -> "✅ اتصال برقرار است — برای فعال‌شدن «ذخیره» را بزن"
+                    ok -> "✅ اتصال بله برقرار است"
+                    else -> "❌ $msg"
+                }
+                tvBaleTest.setTextColor(color(if (ok) R.color.brand else R.color.err))
+            } finally {
+                btnTestBale.isEnabled = true
+            }
         }
     }
 
     // ------------------------------------------------------------------ app filter
 
     private fun loadInstalledApps() {
+        appsLoadStarted = true
+        renderAppList(etAppSearch.text?.toString().orEmpty())
         lifecycleScope.launch {
             val list = withContext(Dispatchers.IO) {
                 try {
@@ -484,14 +572,24 @@ class MainActivity : AppCompatActivity() {
             }
             allApps.clear()
             allApps.addAll(list)
+            appsLoaded = true
+            lastRenderKey = null
             renderAppList(etAppSearch.text?.toString().orEmpty())
         }
     }
 
     private fun renderAppList(query: String) {
+        // Skip identical re-renders (every onResume used to rebuild the list).
+        val renderKey = "$query|${allApps.size}|$appsLoaded"
+        if (renderKey == lastRenderKey && llAppList.childCount > 0) return
+        lastRenderKey = renderKey
         llAppList.removeAllViews()
-        if (allApps.isEmpty()) {
+        if (!appsLoaded) {
             llAppList.addView(hintView("در حال خواندن اپ‌های نصب‌شده…"))
+            return
+        }
+        if (allApps.isEmpty()) {
+            llAppList.addView(hintView("خواندن اپ‌های نصب‌شده ناموفق بود"))
             return
         }
         val q = query.trim().lowercase()
@@ -511,7 +609,8 @@ class MainActivity : AppCompatActivity() {
             cb.isChecked = selectedFilter.contains(pkg)
             cb.layoutDirection = View.LAYOUT_DIRECTION_RTL
             cb.setTextColor(color(R.color.tx))
-            cb.setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
+            cb.minHeight = (48 * dp).toInt()
+            cb.setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
             cb.setOnCheckedChangeListener { _, checked ->
                 if (checked) selectedFilter.add(pkg) else selectedFilter.remove(pkg)
                 updateFilterSummary()
@@ -526,7 +625,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateFilterSummary() {
         val mode = if (allowlistMode) "لیست مجاز" else "لیست مسدود"
-        tvFilterSummary.text = "${selectedFilter.size} اپ در $mode"
+        if (allowlistMode && selectedFilter.isEmpty()) {
+            // Silent footgun: an empty allowlist blocks every notification.
+            tvFilterSummary.text = "⚠️ لیست مجاز خالی است — هیچ اعلانی ارسال نمی‌شود"
+            tvFilterSummary.setTextColor(color(R.color.err))
+        } else {
+            tvFilterSummary.text = "${selectedFilter.size} اپ در $mode"
+            tvFilterSummary.setTextColor(color(R.color.muted))
+        }
     }
 
     // ------------------------------------------------------------------ activity log
@@ -637,7 +743,7 @@ class MainActivity : AppCompatActivity() {
             diff in 60_000..3_599_999 -> "${diff / 60_000} دقیقه پیش"
             diff in 3_600_000..86_399_999 -> "${diff / 3_600_000} ساعت پیش"
             else -> try {
-                SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(ts))
+                dateTimeFormat.format(Date(ts))
             } catch (_: Exception) {
                 ""
             }
@@ -686,6 +792,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun snack(message: String) {
-        Snackbar.make(rootLayout, message, Snackbar.LENGTH_SHORT).show()
+        // Anchor above the floating dock instead of behind it.
+        Snackbar.make(findViewById(R.id.root), message, Snackbar.LENGTH_SHORT)
+            .setAnchorView(findViewById<View>(R.id.bottomDock))
+            .show()
+    }
+
+    private companion object {
+        const val KEY_TAB = "tab"
     }
 }

@@ -12,7 +12,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/rootLayout"
@@ -33,17 +35,14 @@
                 android:orientation="horizontal">
 
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    style="@style/Zzo.RowTexts">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="zzoNotif"
                         android:textColor="@color/tx"
-                        android:textSize="28sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -89,26 +88,13 @@
             <!-- ===================== صفحه: خانه ===================== -->
             <LinearLayout
                 android:id="@+id/pageHome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                style="@style/Zzo.Page">
 
                 <!-- کارت خلاصه وضعیت -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        style="@style/Zzo.CardInnerPadded">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -125,7 +111,8 @@
                             android:layout_marginTop="6dp"
                             android:text="هنوز به بله وصل نیستی"
                             android:textColor="@color/tx"
-                            android:textSize="18sp"
+                            android:lineSpacingExtra="3dp"
+                            android:textSize="19sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -141,217 +128,118 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- کارت دسترسی‌ها -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="14dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="6dp">
+                        style="@style/Zzo.CardInner">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
-                            android:text="دسترسی‌ها"
-                            android:textColor="@color/tx"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            style="@style/Zzo.CardTitle"
+                            android:text="دسترسی‌ها" />
 
                         <!-- اعلان‌ها -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_blue"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_bell"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_bell" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="دسترسی خواندن اعلان‌ها"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="دسترسی خواندن اعلان‌ها" />
 
                                 <TextView
                                     android:id="@+id/tvListenerStatus"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:text="نامشخص"
-                                    android:textColor="@color/muted"
-                                    android:textSize="12sp" />
+                                    style="@style/Zzo.RowSubtitle"
+                                    android:text="نامشخص" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnListenerAccess"
-                                style="@style/Widget.ZzoNotif.Button.Secondary"
+                                style="@style/Widget.ZzoNotif.Button.Small"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:minHeight="38dp"
-                                android:text="فعال‌سازی"
-                                android:textSize="12sp" />
+                                android:text="فعال‌سازی" />
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- پیامک -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_green"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_sms"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_sms" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="دسترسی پیامک"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="دسترسی پیامک" />
 
                                 <TextView
                                     android:id="@+id/tvSmsStatus"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:text="نامشخص"
-                                    android:textColor="@color/muted"
-                                    android:textSize="12sp" />
+                                    style="@style/Zzo.RowSubtitle"
+                                    android:text="نامشخص" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSmsAccess"
-                                style="@style/Widget.ZzoNotif.Button.Secondary"
+                                style="@style/Widget.ZzoNotif.Button.Small"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:minHeight="38dp"
-                                android:text="فعال‌سازی"
-                                android:textSize="12sp" />
+                                android:text="فعال‌سازی" />
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- باتری -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_amber"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_battery"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_battery" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="معافیت از بهینه‌سازی باتری"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="معافیت از بهینه‌سازی باتری" />
 
                                 <TextView
                                     android:id="@+id/tvBatteryStatus"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:text="نامشخص"
-                                    android:textColor="@color/muted"
-                                    android:textSize="12sp" />
+                                    style="@style/Zzo.RowSubtitle"
+                                    android:text="نامشخص" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnBatteryAccess"
-                                style="@style/Widget.ZzoNotif.Button.Secondary"
+                                style="@style/Widget.ZzoNotif.Button.Small"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:minHeight="38dp"
-                                android:text="فعال‌سازی"
-                                android:textSize="12sp" />
+                                android:text="فعال‌سازی" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- کارت اتصال بله -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        style="@style/Zzo.CardInnerPadded">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -360,22 +248,13 @@
                             android:orientation="horizontal">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_blue"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_bot"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_bot" />
 
                             <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="اتصال به بله"
-                                android:textColor="@color/tx"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                style="@style/Zzo.SectionTitle"
+                                android:text="اتصال به بله" />
                         </LinearLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
@@ -391,7 +270,11 @@
                                 android:id="@+id/etBaleToken"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:imeOptions="actionNext"
+                                android:importantForAutofill="no"
                                 android:inputType="textPassword"
+                                android:maxLines="1"
+                                android:saveEnabled="false"
                                 android:textDirection="ltr" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -407,7 +290,10 @@
                                 android:id="@+id/etBaleChatId"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:importantForAutofill="no"
                                 android:inputType="text"
+                                android:maxLines="1"
                                 android:textDirection="ltr" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -440,9 +326,10 @@
                             android:id="@+id/tvBaleTest"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
                             android:textColor="@color/muted"
-                            android:textSize="13sp" />
+                            android:textSize="13sp"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -450,142 +337,77 @@
             <!-- ===================== صفحه: فیلترها ===================== -->
             <LinearLayout
                 android:id="@+id/pageFilters"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
+                style="@style/Zzo.Page"
                 android:visibility="gone">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="14dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="6dp">
+                        style="@style/Zzo.CardInner">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
-                            android:text="ارسال و فیلترها"
-                            android:textColor="@color/tx"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            style="@style/Zzo.CardTitle"
+                            android:text="ارسال و فیلترها" />
 
                         <!-- ارسال به بله -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_blue"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_send"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_send" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="ارسال به بله"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="ارسال به بله" />
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:text="کانال اصلی ارسال"
-                                    android:textColor="@color/muted"
-                                    android:textSize="12sp" />
+                                    style="@style/Zzo.RowSubtitle"
+                                    android:text="کانال اصلی ارسال" />
                             </LinearLayout>
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/swBaleEnabled"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
+                                android:contentDescription="ارسال به بله"
+                                style="@style/Zzo.Switch" />
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- نادیده‌گرفتن اعلان‌های کم‌اهمیت -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_amber"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_bell"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_bell" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="نادیده‌گرفتن اعلان‌های جاری، گروهی و بی‌صدا"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="نادیده‌گرفتن اعلان‌های جاری، گروهی و بی‌صدا" />
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:text="کاهش مصرف باتری"
-                                    android:textColor="@color/muted"
-                                    android:textSize="12sp" />
+                                    style="@style/Zzo.RowSubtitle"
+                                    android:text="کاهش مصرف باتری" />
                             </LinearLayout>
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/swIgnoreOngoing"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
+                                android:contentDescription="نادیده‌گرفتن اعلان‌های جاری، گروهی و بی‌صدا"
+                                style="@style/Zzo.Switch" />
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- محدودهٔ ارسال -->
                         <LinearLayout
@@ -596,27 +418,16 @@
                             android:paddingBottom="8dp">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_purple"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_filter"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_filter" />
 
                             <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                style="@style/Zzo.RowTexts">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="محدودهٔ ارسال"
-                                    android:textColor="@color/tx"
-                                    android:textSize="14sp" />
+                                    style="@style/Zzo.RowTitle"
+                                    android:text="محدودهٔ ارسال" />
 
                                 <RadioGroup
                                     android:id="@+id/rgMode"
@@ -627,119 +438,72 @@
 
                                     <RadioButton
                                         android:id="@+id/rbAll"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:buttonTint="@color/brand"
-                                        android:text="همه (پیامک + اعلان‌ها)"
-                                        android:textColor="@color/tx"
-                                        android:textSize="14sp" />
+                                        style="@style/Zzo.Radio"
+                                        android:text="همه (پیامک + اعلان‌ها)" />
 
                                     <RadioButton
                                         android:id="@+id/rbSmsOnly"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:buttonTint="@color/brand"
-                                        android:text="فقط پیامک"
-                                        android:textColor="@color/tx"
-                                        android:textSize="14sp" />
+                                        style="@style/Zzo.Radio"
+                                        android:text="فقط پیامک" />
                                 </RadioGroup>
                             </LinearLayout>
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- فقط پیامک‌های OTP -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_green"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_shield"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_shield" />
 
                             <TextView
+                                style="@style/Zzo.RowTitle"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="برای پیامک فقط پیام‌های دارای کد تأیید (OTP) ارسال شوند"
-                                android:textColor="@color/tx"
-                                android:textSize="14sp" />
+                                android:text="برای پیامک فقط پیام‌های دارای کد تأیید (OTP) ارسال شوند" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/swOtpOnlySms"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
+                                android:contentDescription="برای پیامک فقط پیام‌های دارای کد تأیید ارسال شوند"
+                                style="@style/Zzo.Switch" />
                         </LinearLayout>
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="40dp"
-                            android:background="@color/divider" />
+                            style="@style/Zzo.DividerInset" />
 
                         <!-- پنهان‌کردن پیش‌نمایش -->
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal">
+                            style="@style/Zzo.Row">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_gray"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_lock"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_lock" />
 
                             <TextView
+                                style="@style/Zzo.RowTitle"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="پنهان‌کردن پیش‌نمایش متن در تاریخچهٔ محلی"
-                                android:textColor="@color/tx"
-                                android:textSize="14sp" />
+                                android:text="پنهان‌کردن پیش‌نمایش متن در تاریخچهٔ محلی" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/swRedactHistory"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
+                                android:contentDescription="پنهان‌کردن پیش‌نمایش متن در تاریخچهٔ محلی"
+                                style="@style/Zzo.Switch" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- کارت فیلتر اپ‌ها -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        style="@style/Zzo.CardInnerPadded">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -748,22 +512,13 @@
                             android:orientation="horizontal">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_teal"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_filter"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_filter" />
 
                             <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="فیلتر اپ‌ها (اعلان‌ها)"
-                                android:textColor="@color/tx"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                style="@style/Zzo.SectionTitle"
+                                android:text="فیلتر اپ‌ها (اعلان‌ها)" />
                         </LinearLayout>
 
                         <RadioGroup
@@ -775,21 +530,13 @@
 
                             <RadioButton
                                 android:id="@+id/rbBlocklist"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:buttonTint="@color/brand"
-                                android:text="لیست مسدود (این اپ‌ها ارسال نشوند)"
-                                android:textColor="@color/tx"
-                                android:textSize="14sp" />
+                                style="@style/Zzo.Radio"
+                                android:text="لیست مسدود (این اپ‌ها ارسال نشوند)" />
 
                             <RadioButton
                                 android:id="@+id/rbAllowlist"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:buttonTint="@color/brand"
-                                android:text="لیست مجاز (فقط این اپ‌ها ارسال شوند)"
-                                android:textColor="@color/tx"
-                                android:textSize="14sp" />
+                                style="@style/Zzo.Radio"
+                                android:text="لیست مجاز (فقط این اپ‌ها ارسال شوند)" />
                         </RadioGroup>
 
                         <com.google.android.material.textfield.TextInputLayout
@@ -804,7 +551,8 @@
                                 android:id="@+id/etAppSearch"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:inputType="text" />
+                                android:inputType="text"
+                                android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <TextView
@@ -827,20 +575,10 @@
             <!-- ===================== صفحه: تاریخچه ===================== -->
             <LinearLayout
                 android:id="@+id/pageActivity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
+                style="@style/Zzo.Page"
                 android:visibility="gone">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="@color/card_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/edge"
-                    app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView style="@style/Zzo.Card">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -858,32 +596,22 @@
                             android:orientation="horizontal">
 
                             <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginEnd="12dp"
-                                android:background="@drawable/bg_icon_badge"
+                                style="@style/Zzo.IconBadge"
                                 android:backgroundTint="@color/icon_blue"
-                                android:padding="6dp"
-                                android:src="@drawable/ic_history"
-                                android:tint="@color/white" />
+                                android:src="@drawable/ic_history" />
 
                             <TextView
+                                style="@style/Zzo.SectionTitle"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="فعالیت اخیر"
-                                android:textColor="@color/tx"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                android:text="فعالیت اخیر" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnClearLog"
-                                style="@style/Widget.ZzoNotif.Button.Secondary"
+                                style="@style/Widget.ZzoNotif.Button.Small"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:minHeight="36dp"
-                                android:text="پاک‌کردن"
-                                android:textSize="12sp" />
+                                android:text="پاک‌کردن" />
                         </LinearLayout>
 
                         <View
@@ -921,96 +649,57 @@
 
         <LinearLayout
             android:id="@+id/tabHome"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp">
+            android:contentDescription="خانه"
+            style="@style/Zzo.Tab">
 
             <ImageView
                 android:id="@+id/iconTabHome"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                style="@style/Zzo.TabIcon"
                 android:src="@drawable/ic_home"
                 android:tint="@color/brand" />
 
             <TextView
                 android:id="@+id/labelTabHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                style="@style/Zzo.TabLabel"
                 android:text="خانه"
                 android:textColor="@color/brand"
-                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/tabFilters"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp">
+            android:contentDescription="فیلترها"
+            style="@style/Zzo.Tab">
 
             <ImageView
                 android:id="@+id/iconTabFilters"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                style="@style/Zzo.TabIcon"
                 android:src="@drawable/ic_filter"
                 android:tint="@color/muted" />
 
             <TextView
                 android:id="@+id/labelTabFilters"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                style="@style/Zzo.TabLabel"
                 android:text="فیلترها"
-                android:textColor="@color/muted"
-                android:textSize="11sp" />
+                android:textColor="@color/muted" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/tabActivity"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp">
+            android:contentDescription="تاریخچه"
+            style="@style/Zzo.Tab">
 
             <ImageView
                 android:id="@+id/iconTabActivity"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                style="@style/Zzo.TabIcon"
                 android:src="@drawable/ic_history"
                 android:tint="@color/muted" />
 
             <TextView
                 android:id="@+id/labelTabActivity"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                style="@style/Zzo.TabLabel"
                 android:text="تاریخچه"
-                android:textColor="@color/muted"
-                android:textSize="11sp" />
+                android:textColor="@color/muted" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

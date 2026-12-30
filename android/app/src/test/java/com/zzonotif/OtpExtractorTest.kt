@@ -59,13 +59,16 @@ class OtpExtractorTest {
     }
 
     @Test
-    fun rejectsYearLikeCode() {
-        assertNull(OtpExtractor.extract("Your code: 2026"))
+    fun yearLikeCodeGluedToKeywordIsOtp() {
+        // ~4% of random 4-digit OTPs fall in a year range; glued to the
+        // keyword ("code: 2026") it is a code, not a date.
+        assertEquals("2026", OtpExtractor.extract("Your code: 2026"))
+        assertEquals("1403", OtpExtractor.extract("کد تایید: ۱۴۰۳"))
     }
 
     @Test
-    fun rejectsPersianYear() {
-        assertNull(OtpExtractor.extract("کد تایید: ۱۴۰۳"))
+    fun rejectsYearAwayFromKeyword() {
+        assertNull(OtpExtractor.extract("کد تایید شما در سال 2026 صادر شد"))
     }
 
     @Test
@@ -117,5 +120,40 @@ class OtpExtractorTest {
     @Test
     fun returnsNullForBlankInput() {
         assertNull(OtpExtractor.extract("   "))
+    }
+
+    @Test
+    fun extractsGroupedCode() {
+        assertEquals("123456", OtpExtractor.extract("کد تایید: 123 456"))
+        assertEquals("1234", OtpExtractor.extract("کد ورود: 12-34"))
+        assertEquals("12345678", OtpExtractor.extract("کد تایید: 1234 5678"))
+    }
+
+    @Test
+    fun groupedCardNumberIsNotOtp() {
+        assertNull(OtpExtractor.extract("کد کارت شما 6104 3377 1234 5678 است"))
+    }
+
+    @Test
+    fun postalCodeIsNotOtp() {
+        assertNull(OtpExtractor.extract("کد پستی: 1234567890"))
+        assertNull(OtpExtractor.extract("کدپستی شما 12345 است"))
+    }
+
+    @Test
+    fun arabicSpellingKeywordWorks() {
+        // Senders that use Arabic ي/ك instead of Persian ی/ک.
+        assertEquals("123456", OtpExtractor.extract("كد تاييد شما: 123456"))
+    }
+
+    @Test
+    fun extractsCodeAfterLongPreamble() {
+        val sms = "کد تایید شما برای ورود به سامانه بانکداری اینترنتی در این مرحله عبارت است از: 482916"
+        assertEquals("482916", OtpExtractor.extract(sms))
+    }
+
+    @Test
+    fun groupedAmountIsNotOtp() {
+        assertNull(OtpExtractor.extract("کد تایید برای پرداخت 500 000 تومان صادر شد"))
     }
 }

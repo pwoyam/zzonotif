@@ -8,10 +8,10 @@
     <color name="card_bg">#FFFFFF</color>
     <color name="inset_bg">#F4F2F2</color>
     <color name="field_bg">#F7F7F8</color>
-    <color name="edge">#17000000</color>
-    <color name="divider">#17000000</color>
+    <color name="edge">#1F000000</color>
+    <color name="divider">#14000000</color>
     <color name="tx">#1D1D1F</color>
-    <color name="muted">#6C6C70</color>
+    <color name="muted">#636368</color>
     <color name="sel">#14000000</color>
     <color name="ok">#28C840</color>
     <color name="warn">#FEBC2E</color>

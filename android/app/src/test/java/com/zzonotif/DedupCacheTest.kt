@@ -41,6 +41,22 @@ class DedupCacheTest {
     }
 
     @Test
+    fun windowSlidesOnDuplicates() {
+        val cache = DedupCache(maxSize = 8, windowMs = 5000)
+        assertFalse(cache.isDuplicate("k1", 0))
+        assertTrue(cache.isDuplicate("k1", 4000))
+        // 8s after the first, but only 4s after the last duplicate: still dup.
+        assertTrue(cache.isDuplicate("k1", 8000))
+        assertFalse(cache.isDuplicate("k1", 14000))
+    }
+
+    @Test
+    fun zeroMaxSizeDoesNotCrash() {
+        val cache = DedupCache(maxSize = 0, windowMs = 5000)
+        assertFalse(cache.isDuplicate("k1", 0))
+    }
+
+    @Test
     fun sha256MatchesKnownVector() {
         assertEquals(
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
