@@ -148,9 +148,17 @@ keytool -genkeypair -keystore zzonotif-release.jks -storepass <PASS> -alias zzon
 ```
 
 ## ۶) ورک‌فلو CI
-`.github/workflows/build.yml`:
-- Job **worker**: `node --test test/*.test.js`
-- Job **android**: `testDebugUnitTest` → `assembleDebug` → آپلود آرتیفکت `zzonotif-debug-apk` → روی تگ‌های `v*` پیوست فایل به GitHub Release.
+فایل ورک‌فلو در `ci/build.yml` نگه داشته شده است (اتصال GitHub این پروژه اجازهٔ پوش مستقیم فایل‌های `.github/workflows/` را نمی‌دهد). برای فعال‌کردن CI، آن را به مسیر استاندارد کپی کن و پوش کن:
+
+```bash
+mkdir -p .github/workflows
+cp ci/build.yml .github/workflows/build.yml
+git add .github/workflows/build.yml && git commit -m "ci: enable build workflow" && git push
+```
+
+ورک‌فلو شامل این دو Job است:
+- **worker**: `node --test test/*.test.js`
+- **android**: `testDebugUnitTest` → `assembleDebug` → آپلود آرتیفکت `zzonotif-debug-apk` → روی تگ‌های `v*` پیوست فایل به GitHub Release.
 
 ## ۷) API ورکر (برای مرجع)
 
