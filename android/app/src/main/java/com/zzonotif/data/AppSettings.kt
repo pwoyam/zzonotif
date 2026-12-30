@@ -1,13 +1,9 @@
 package com.zzonotif.data
 
 data class AppSettings(
-    val baleEnabled: Boolean = false,
+    val baleEnabled: Boolean = true,
     val baleToken: String = "",
     val baleChatId: String = "",
-    val telegramEnabled: Boolean = false,
-    val workerUrl: String = "",
-    val relaySecret: String = "",
-    val fallbackToBale: Boolean = true,
     val ignoreOngoingSilent: Boolean = true,
     val smsOnly: Boolean = false,
     val otpOnlySms: Boolean = false,

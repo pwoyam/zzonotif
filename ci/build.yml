@@ -11,22 +11,6 @@ permissions:
   contents: write
 
 jobs:
-  worker:
-    name: Worker tests
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: worker
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Run Worker tests (node --test)
-        run: node --test test/*.test.js
-
   android:
     name: Android unit tests + debug APK
     runs-on: ubuntu-latest

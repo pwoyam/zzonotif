@@ -8,11 +8,6 @@ android/.idea/
 *.apk
 *.aab
 
-# Node / Wrangler
-worker/node_modules/
-worker/.wrangler/
-npm-debug.log*
-
 # OS / editors
 .DS_Store
 .idea/

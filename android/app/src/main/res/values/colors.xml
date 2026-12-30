@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#0F766E</color>
-    <color name="brand_dark">#115E59</color>
-    <color name="bg">#F4F6F8</color>
+    <!-- zzodrive design tokens — light -->
+    <color name="brand">#0A6FE0</color>
+    <color name="brand_dark">#1D1D1F</color>
+    <color name="brand_button">#0A63D1</color>
+    <color name="bg">#F3F2F2</color>
     <color name="card_bg">#FFFFFF</color>
-    <color name="ok">#15803D</color>
-    <color name="err">#B91C1C</color>
-    <color name="warn">#B45309</color>
-    <color name="muted">#5B6472</color>
-    <color name="divider">#E5E7EB</color>
+    <color name="inset_bg">#F4F2F2</color>
+    <color name="field_bg">#F7F7F8</color>
+    <color name="edge">#17000000</color>
+    <color name="divider">#17000000</color>
+    <color name="tx">#1D1D1F</color>
+    <color name="muted">#6C6C70</color>
+    <color name="sel">#14000000</color>
+    <color name="ok">#28C840</color>
+    <color name="warn">#FEBC2E</color>
+    <color name="err">#C92A2A</color>
+    <color name="dock_bg">#F2FFFFFF</color>
+    <color name="pill_bg">#CCFFFFFF</color>
+    <color name="nav_active">#1F0A6FE0</color>
+    <color name="icon_blue">#0A6FE0</color>
+    <color name="icon_green">#28C840</color>
+    <color name="icon_amber">#F5A300</color>
+    <color name="icon_red">#C92A2A</color>
+    <color name="icon_gray">#8E8E93</color>
+    <color name="icon_purple">#7D5FF0</color>
+    <color name="icon_teal">#0F9D8A</color>
+    <color name="white">#FFFFFF</color>
 </resources>

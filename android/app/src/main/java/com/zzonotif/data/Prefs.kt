@@ -6,7 +6,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 /**
- * All settings (tokens, chat IDs, Worker URL/secret, filters) and the local activity
+ * All settings (Bale token, chat ID, filters) and the local activity
  * history live exclusively in EncryptedSharedPreferences (AES256-GCM).
  */
 object Prefs {
@@ -54,13 +54,9 @@ object Prefs {
     fun load(context: Context): AppSettings {
         val p = securePrefs(context)
         return AppSettings(
-            baleEnabled = p.getBoolean("bale_enabled", false),
+            baleEnabled = p.getBoolean("bale_enabled", true),
             baleToken = p.getString("bale_token", "") ?: "",
             baleChatId = p.getString("bale_chat_id", "") ?: "",
-            telegramEnabled = p.getBoolean("tg_enabled", false),
-            workerUrl = p.getString("worker_url", "") ?: "",
-            relaySecret = p.getString("relay_secret", "") ?: "",
-            fallbackToBale = p.getBoolean("fallback_bale", true),
             ignoreOngoingSilent = p.getBoolean("ignore_ongoing", true),
             smsOnly = p.getBoolean("sms_only", false),
             otpOnlySms = p.getBoolean("otp_only_sms", false),
@@ -75,10 +71,6 @@ object Prefs {
             .putBoolean("bale_enabled", s.baleEnabled)
             .putString("bale_token", s.baleToken)
             .putString("bale_chat_id", s.baleChatId)
-            .putBoolean("tg_enabled", s.telegramEnabled)
-            .putString("worker_url", s.workerUrl)
-            .putString("relay_secret", s.relaySecret)
-            .putBoolean("fallback_bale", s.fallbackToBale)
             .putBoolean("ignore_ongoing", s.ignoreOngoingSilent)
             .putBoolean("sms_only", s.smsOnly)
             .putBoolean("otp_only_sms", s.otpOnlySms)

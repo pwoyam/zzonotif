@@ -10,6 +10,5 @@ data class RelayEvent(
     val title: String,
     val text: String,
     val otp: String? = null,
-    val timestamp: Long = System.currentTimeMillis(),
-    val fallback: Boolean = false
+    val timestamp: Long = System.currentTimeMillis()
 )

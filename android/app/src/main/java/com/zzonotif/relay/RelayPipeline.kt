@@ -20,8 +20,8 @@ object RelayPipeline {
         val appContext = context.applicationContext
         val settings = Prefs.load(appContext)
 
-        if (!RelayDispatcher.hasAnyChannel(settings)) {
-            // Nothing configured (or all channels off): don't accumulate a useless queue.
+        if (!RelayDispatcher.hasChannel(settings)) {
+            // Nothing configured (or Bale disabled): don't accumulate a useless queue.
             return
         }
 
@@ -32,9 +32,9 @@ object RelayPipeline {
                 RelayDispatcher.dispatch(settings, event)
             }
         } catch (_: TimeoutCancellationException) {
-            DispatchResult(false, false, true, false, false, "timeout")
+            DispatchResult(attempted = true, ok = false, detail = "timeout")
         } catch (e: Exception) {
-            DispatchResult(false, false, true, false, false, e.javaClass.simpleName)
+            DispatchResult(attempted = true, ok = false, detail = e.javaClass.simpleName)
         }
 
         if (result.delivered) {

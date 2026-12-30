@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- zzodrive design tokens — dark -->
+    <color name="brand">#0A84FF</color>
+    <color name="brand_dark">#F5F5F7</color>
+    <color name="brand_button">#0A6FE0</color>
+    <color name="bg">#0F1115</color>
+    <color name="card_bg">#1C1C1E</color>
+    <color name="inset_bg">#2C2C2E</color>
+    <color name="field_bg">#2C2C2E</color>
+    <color name="edge">#24FFFFFF</color>
+    <color name="divider">#24FFFFFF</color>
+    <color name="tx">#F5F5F7</color>
+    <color name="muted">#98989D</color>
+    <color name="sel">#24FFFFFF</color>
+    <color name="ok">#30D158</color>
+    <color name="warn">#FFD60A</color>
+    <color name="err">#FF453A</color>
+    <color name="dock_bg">#F21C1C1E</color>
+    <color name="pill_bg">#CC1C1C1E</color>
+    <color name="nav_active">#330A84FF</color>
+    <color name="icon_blue">#0A84FF</color>
+    <color name="icon_green">#30D158</color>
+    <color name="icon_amber">#FFD60A</color>
+    <color name="icon_red">#FF453A</color>
+    <color name="icon_gray">#8E8E93</color>
+    <color name="icon_purple">#9B8AFF</color>
+    <color name="icon_teal">#32C7B0</color>
+    <color name="white">#FFFFFF</color>
+</resources>

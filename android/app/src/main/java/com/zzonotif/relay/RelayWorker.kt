@@ -20,7 +20,7 @@ class RelayWorker(appContext: Context, params: WorkerParameters) : CoroutineWork
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val settings = Prefs.load(ctx)
-        if (!RelayDispatcher.hasAnyChannel(settings)) return Result.success()
+        if (!RelayDispatcher.hasChannel(settings)) return Result.success()
 
         val items = QueueStore.all(ctx)
         if (items.isEmpty()) return Result.success()
@@ -30,7 +30,7 @@ class RelayWorker(appContext: Context, params: WorkerParameters) : CoroutineWork
             val result = try {
                 RelayDispatcher.dispatch(settings, item.event)
             } catch (e: Exception) {
-                DispatchResult(false, false, true, false, false, e.javaClass.simpleName)
+                DispatchResult(attempted = true, ok = false, detail = e.javaClass.simpleName)
             }
             if (result.delivered) {
                 QueueStore.remove(ctx, item.id)

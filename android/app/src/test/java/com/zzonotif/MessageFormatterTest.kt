@@ -20,7 +20,7 @@ class MessageFormatterTest {
 
     private val notifEvent = RelayEvent(
         source = "notification",
-        appName = "Telegram",
+        appName = "WhatsApp",
         title = "Ali",
         text = "Hello <b>world</b> & \"friends\"",
         otp = null,
@@ -28,55 +28,45 @@ class MessageFormatterTest {
     )
 
     @Test
-    fun escapesHtml() {
-        assertEquals("a &amp; &lt;b&gt; &quot;c&quot;", MessageFormatter.escapeHtml("a & <b> \"c\""))
+    fun smsHeaderHasSenderAndLabel() {
+        val msg = MessageFormatter.balePlain(smsEvent)
+        assertTrue(msg.startsWith("📩 پیامک — BankMellat"))
     }
 
     @Test
-    fun telegramPutsOtpInCodeTagOnOwnLine() {
-        val msg = MessageFormatter.telegramHtml(smsEvent)
-        assertTrue(msg.contains("🔐 کد: <code>123456</code>"))
-        assertTrue(msg.contains("📩 <b>پیامک</b> — BankMellat"))
-        assertTrue(msg.split("\n").any { it == "🔐 کد: <code>123456</code>" })
-    }
-
-    @Test
-    fun telegramEscapesNotificationBody() {
-        val msg = MessageFormatter.telegramHtml(notifEvent)
-        assertFalse(msg.contains("<b>world</b>"))
-        assertTrue(msg.contains("&lt;b&gt;world&lt;/b&gt; &amp; &quot;friends&quot;"))
-        assertTrue(msg.contains("🔔 <b>Telegram</b> — Ali"))
-        assertFalse(msg.contains("<code>"))
-    }
-
-    @Test
-    fun balePlainHasNoHtmlMarkup() {
-        val ev = RelayEvent(
-            source = "notification",
-            appName = "Telegram",
-            title = "Ali",
-            text = "سلام & hello",
-            otp = null,
-            timestamp = 1_700_000_000_000L
-        )
-        val msg = MessageFormatter.balePlain(ev)
-        assertFalse(msg.contains("<b>"))
-        assertFalse(msg.contains("&amp;"))
-        assertTrue(msg.contains("سلام & hello"))
-        assertTrue(msg.contains("🔔 Telegram — Ali"))
-    }
-
-    @Test
-    fun balePlainOtpOnOwnLine() {
+    fun smsPutsOtpOnOwnLine() {
         val msg = MessageFormatter.balePlain(smsEvent)
         assertTrue(msg.split("\n").any { it == "🔐 کد: 123456" })
+        assertTrue(msg.contains("🕒 "))
+        assertTrue(msg.contains("کد تایید شما: 123456"))
     }
 
     @Test
-    fun fallbackIndicatorIncluded() {
-        val fb = smsEvent.copy(fallback = true)
-        assertTrue(MessageFormatter.balePlain(fb).contains("فال‌بک"))
-        assertTrue(MessageFormatter.telegramHtml(fb).contains("فال‌بک"))
+    fun notificationHeaderHasAppAndTitle() {
+        val msg = MessageFormatter.balePlain(notifEvent)
+        assertTrue(msg.startsWith("🔔 WhatsApp — Ali"))
+    }
+
+    @Test
+    fun notificationBodyIsPlainTextWithoutEscaping() {
+        val msg = MessageFormatter.balePlain(notifEvent)
+        assertTrue(msg.contains("Hello <b>world</b> & \"friends\""))
+        assertFalse(msg.contains("&lt;"))
+        assertFalse(msg.contains("&amp;"))
+        assertFalse(msg.contains("🔐"))
+    }
+
+    @Test
+    fun notificationWithoutTitleOmitsSeparator() {
+        val ev = notifEvent.copy(title = "", text = "سلام")
+        val msg = MessageFormatter.balePlain(ev)
+        assertTrue(msg.startsWith("🔔 WhatsApp\n"))
+    }
+
+    @Test
+    fun blankOtpIsOmitted() {
+        val ev = smsEvent.copy(otp = "  ")
+        assertFalse(MessageFormatter.balePlain(ev).contains("🔐"))
     }
 
     @Test

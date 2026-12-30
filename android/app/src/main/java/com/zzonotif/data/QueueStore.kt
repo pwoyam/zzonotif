@@ -14,7 +14,7 @@ class QueuedItem(val id: Long, val event: RelayEvent, val attempts: Int)
 object QueueStore {
 
     private const val DB_NAME = "relay_queue.db"
-    private const val DB_VERSION = 1
+    private const val DB_VERSION = 2
     private const val MAX_ITEMS = 100
     private const val TTL_MS = 24 * 60 * 60 * 1000L
 
@@ -36,7 +36,6 @@ object QueueStore {
                     "body TEXT NOT NULL, " +
                     "otp TEXT, " +
                     "ts INTEGER NOT NULL, " +
-                    "fallback INTEGER NOT NULL DEFAULT 0, " +
                     "created INTEGER NOT NULL, " +
                     "attempts INTEGER NOT NULL DEFAULT 0)"
             )
@@ -69,7 +68,6 @@ object QueueStore {
             put("body", event.text)
             put("otp", event.otp)
             put("ts", event.timestamp)
-            put("fallback", if (event.fallback) 1 else 0)
             put("created", now)
             put("attempts", 0)
         }
@@ -88,7 +86,7 @@ object QueueStore {
         d.delete("queue", "created < ?", arrayOf((now - TTL_MS).toString()))
         val out = ArrayList<QueuedItem>()
         d.rawQuery(
-            "SELECT id, source, app_name, title, body, otp, ts, fallback, attempts " +
+            "SELECT id, source, app_name, title, body, otp, ts, attempts " +
                 "FROM queue ORDER BY id ASC",
             null
         ).use { c ->
@@ -100,10 +98,9 @@ object QueueStore {
                     title = c.getString(3),
                     text = c.getString(4),
                     otp = otp,
-                    timestamp = c.getLong(6),
-                    fallback = c.getInt(7) == 1
+                    timestamp = c.getLong(6)
                 )
-                out.add(QueuedItem(c.getLong(0), event, c.getInt(8)))
+                out.add(QueuedItem(c.getLong(0), event, c.getInt(7)))
             }
         }
         out

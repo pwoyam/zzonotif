@@ -6,7 +6,6 @@ import android.service.notification.StatusBarNotification
 import com.zzonotif.core.DedupCache
 import com.zzonotif.core.OtpExtractor
 import com.zzonotif.core.RelayEvent
-import com.zzonotif.core.RelaySigner
 import com.zzonotif.data.Prefs
 import com.zzonotif.relay.RelayPipeline
 import com.zzonotif.util.AppLabelCache
@@ -70,7 +69,7 @@ class NotificationRelayService : NotificationListenerService() {
         if (title.isEmpty() && text.isEmpty()) return
 
         // Bounded dedup: SHA-256(pkg|title|text) within 5 seconds.
-        val key = RelaySigner.sha256Hex("$pkg|$title|$text")
+        val key = DedupCache.sha256Hex("$pkg|$title|$text")
         if (dedup.isDuplicate(key)) return
 
         val appName = AppLabelCache.label(applicationContext, pkg)

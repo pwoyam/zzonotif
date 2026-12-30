@@ -11,7 +11,8 @@ data class LogEntry(
     val ts: Long,
     val label: String,
     val status: String,
-    val preview: String
+    val preview: String,
+    val otp: Boolean = false
 )
 
 /** Keeps the last 30 relay results (newest first) in EncryptedSharedPreferences. */
@@ -33,7 +34,8 @@ object ActivityLog {
                         ts = o.optLong("ts"),
                         label = o.optString("label"),
                         status = o.optString("status"),
-                        preview = o.optString("preview")
+                        preview = o.optString("preview"),
+                        otp = o.optBoolean("otp", false)
                     )
                 )
             }
@@ -60,7 +62,8 @@ object ActivityLog {
             ts = event.timestamp,
             label = label,
             status = result.statusLabel(),
-            preview = preview
+            preview = preview,
+            otp = !event.otp.isNullOrBlank()
         )
 
         val list = ArrayList(all(context))
@@ -75,6 +78,7 @@ object ActivityLog {
                     .put("label", e.label)
                     .put("status", e.status)
                     .put("preview", e.preview)
+                    .put("otp", e.otp)
             )
         }
         Prefs.history(context).edit().putString(KEY, arr.toString()).apply()

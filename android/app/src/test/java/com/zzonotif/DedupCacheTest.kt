@@ -1,6 +1,7 @@
 package com.zzonotif
 
 import com.zzonotif.core.DedupCache
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +38,13 @@ class DedupCacheTest {
         assertFalse(cache.isDuplicate("c", 2)) // evicts "a" (LRU)
         assertFalse(cache.isDuplicate("a", 3)) // "a" was evicted → not duplicate
         assertTrue(cache.isDuplicate("c", 4))
+    }
+
+    @Test
+    fun sha256MatchesKnownVector() {
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            DedupCache.sha256Hex("abc")
+        )
     }
 }
