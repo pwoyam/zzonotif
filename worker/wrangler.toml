@@ -1,0 +1,10 @@
+name = "zzonotif-relay"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# 100% stateless: no KV, no D1, no Durable Objects, no write limits.
+# Secrets (set with `wrangler secret put <NAME>`):
+#   TELEGRAM_BOT_TOKEN
+#   TELEGRAM_CHAT_ID
+#   RELAY_SECRET

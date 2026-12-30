@@ -1,0 +1,87 @@
+package com.zzonotif.data
+
+import android.content.Context
+import com.zzonotif.core.MessageFormatter
+import com.zzonotif.core.RelayEvent
+import com.zzonotif.relay.DispatchResult
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class LogEntry(
+    val ts: Long,
+    val label: String,
+    val status: String,
+    val preview: String
+)
+
+/** Keeps the last 30 relay results (newest first) in EncryptedSharedPreferences. */
+object ActivityLog {
+
+    private const val KEY = "entries"
+    private const val MAX = 30
+
+    @Synchronized
+    fun all(context: Context): List<LogEntry> {
+        val raw = Prefs.history(context).getString(KEY, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            val out = ArrayList<LogEntry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                out.add(
+                    LogEntry(
+                        ts = o.optLong("ts"),
+                        label = o.optString("label"),
+                        status = o.optString("status"),
+                        preview = o.optString("preview")
+                    )
+                )
+            }
+            out
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    @Synchronized
+    fun record(context: Context, event: RelayEvent, result: DispatchResult, settings: AppSettings) {
+        val label = if (event.source == "sms") {
+            "پیامک — ${event.title.ifBlank { "نامشخص" }}"
+        } else {
+            val base = event.appName.ifBlank { "اعلان" }
+            if (event.title.isNotBlank() && event.title != event.appName) "$base — ${event.title}" else base
+        }
+        val preview = if (settings.redactHistory) {
+            "•••• پیش‌نمایش مخفی ••••"
+        } else {
+            MessageFormatter.trimPreview(event.text, 140)
+        }
+        val entry = LogEntry(
+            ts = event.timestamp,
+            label = label,
+            status = result.statusLabel(),
+            preview = preview
+        )
+
+        val list = ArrayList(all(context))
+        list.add(0, entry)
+        while (list.size > MAX) list.removeAt(list.size - 1)
+
+        val arr = JSONArray()
+        for (e in list) {
+            arr.put(
+                JSONObject()
+                    .put("ts", e.ts)
+                    .put("label", e.label)
+                    .put("status", e.status)
+                    .put("preview", e.preview)
+            )
+        }
+        Prefs.history(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    @Synchronized
+    fun clear(context: Context) {
+        Prefs.history(context).edit().remove(KEY).apply()
+    }
+}
