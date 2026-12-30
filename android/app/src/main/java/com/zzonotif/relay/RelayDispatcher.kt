@@ -101,10 +101,12 @@ object RelayDispatcher {
         // Blocking execute() ignores coroutine cancellation on its own; wire the
         // job to call.cancel() so a stopped worker/service does not keep the
         // socket (and radio) alive until the 10s call timeout.
-        val cancelHandle = currentCoroutineContext()[Job]?.invokeOnCancellation {
+        val cancelHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
+            if (cause != null) {
             try {
                 call.cancel()
             } catch (_: Exception) {
+            }
             }
         }
         try {

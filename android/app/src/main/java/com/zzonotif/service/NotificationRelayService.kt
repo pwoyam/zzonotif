@@ -5,7 +5,7 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
-import android.service.notification.RankingMap
+import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import com.zzonotif.core.DedupCache
 import com.zzonotif.core.OtpExtractor
